@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROBINHWOOD — Big Wood Technology, Inc. ($ROBINHWOOD)</title>
+<meta name="description" content="The others touch grass. We touch wood. $ROBINHWOOD, live on Robinhood Chain.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23C8FF00'/%3E%3Ctext x='50' y='76' font-size='68' text-anchor='middle'%3E%F0%9F%AA%B5%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&family=Libre+Franklin:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --lime: #C8FF00;
+  --ink: #0B0D08;
+  --paper: #F4F7E8;
+  --red: #E5231B;
+  --rule: rgba(11,13,8,.85);
+  --rule-lt: rgba(11,13,8,.35);
+  --lime-rule: rgba(200,255,0,.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--lime);
+  color: var(--ink);
+  font-family: 'Libre Franklin', sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%AA%B5%3C/text%3E%3C/svg%3E") 4 4, auto;
+}
+a, button, .btn, [onclick] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Ctext y='29' font-size='29'%3E%F0%9F%AA%B5%3C/text%3E%3C/svg%3E") 6 6, pointer;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+::selection { background: var(--ink); color: var(--lime); }
+
+/* print grain overlay */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .055; mix-blend-mode: multiply;
+}
+
+/* blinking live square */
+@keyframes blink { 0%, 54% { opacity: 1; } 55%, 100% { opacity: 0; } }
+.blink { animation: blink 1.1s steps(1) infinite; }
+.livesq {
+  display: inline-block; width: .38em; height: .38em; background: var(--red);
+  margin-right: .3em; vertical-align: .08em;
+}
+
+/* scroll reveal */
+.rv { opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; }
+.rv.in { opacity: 1; transform: none; }
+
+/* inverted sections */
+.inv { background: var(--ink); color: var(--lime); }
+.inv ::selection { background: var(--lime); color: var(--ink); }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+h1, h2, .display {
+  font-family: 'Anton', sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .01em;
+  line-height: .95;
+}
+.mono { font-family: 'IBM Plex Mono', monospace; }
+
+/* ------ market ticker ------ */
+.tickerbar {
+  background: var(--ink);
+  color: var(--lime);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  overflow: hidden;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--ink);
+}
+.tickerbar .track { display: inline-block; padding: 8px 0; animation: tick 40s linear infinite; }
+.tickerbar:hover .track { animation-play-state: paused; }
+.tickerbar span { margin: 0 28px; }
+.up::after { content: " ▲"; }
+.down { color: #ff6a5e; }
+.down::after { content: " ▼"; }
+@keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ------ masthead ------ */
+.masthead {
+  border-bottom: 3px solid var(--ink);
+  box-shadow: 0 6px 0 -4px var(--ink);
+  position: sticky; top: 0; z-index: 100; background: var(--lime);
+}
+main section, #chart { scroll-margin-top: 86px; }
+.masthead .wrap {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding-top: 18px; padding-bottom: 14px; gap: 16px; flex-wrap: wrap;
+}
+.brand { font-family: 'Anton', sans-serif; font-size: 28px; text-transform: uppercase; text-decoration: none; }
+.brand small { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .12em; display: block; margin-top: 2px; }
+.masthead nav { display: flex; gap: 22px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.masthead nav a { text-decoration: none; position: relative; }
+.masthead nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px;
+  background: var(--ink); transform: scaleX(0); transform-origin: left;
+  transition: transform .18s ease;
+}
+.masthead nav a:hover::after { transform: scaleX(1); }
+@media (max-width: 760px) { .masthead nav { display: none; } }
+
+/* ------ breaking strip ------ */
+.breaking {
+  background: var(--red); color: #fff;
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .14em;
+  text-transform: uppercase; text-align: center; padding: 6px 12px;
+}
+
+/* ------ section headers ------ */
+.sechead { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
+.kicker {
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .18em; white-space: nowrap;
+}
+.sechead .line { flex: 1; height: 1px; background: var(--rule-lt); }
+.inv .sechead .line { background: var(--lime-rule); }
+.sechead .idx {
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .14em; opacity: .7;
+  white-space: nowrap;
+}
+h2 { font-size: clamp(34px, 5vw, 60px); margin-bottom: 28px; }
+
+/* ------ hero ------ */
+.hero { padding: 56px 0 0; border-bottom: 3px solid var(--ink); position: relative; }
+.hero h1 { font-size: clamp(52px, 9.5vw, 128px); }
+.hw { display: inline-block; overflow: hidden; vertical-align: bottom; }
+.hw i { display: inline-block; font-style: normal; transform: translateY(112%); animation: riseup .6s cubic-bezier(.2,.75,.2,1) forwards; }
+.hw:nth-child(1) i { animation-delay: .05s; }
+.hw:nth-child(2) i { animation-delay: .13s; }
+.hw:nth-child(3) i { animation-delay: .21s; }
+.hw:nth-child(4) i { animation-delay: .29s; }
+.hw:nth-child(5) i { animation-delay: .37s; }
+@keyframes riseup { to { transform: translateY(0); } }
+.hollow { color: var(--ink); }
+@supports ((-webkit-text-stroke: 1px black) or (text-stroke: 1px black)) {
+  .hollow { color: var(--lime); -webkit-text-stroke: 3px var(--ink); text-stroke: 3px var(--ink); }
+  @media (max-width: 700px) { .hollow { -webkit-text-stroke-width: 2px; } }
+}
+.mark {
+  position: absolute; width: 18px; height: 18px; opacity: .75; pointer-events: none;
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 100% 1.5px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) center / 1.5px 100% no-repeat;
+}
+.hero .dek {
+  margin-top: 18px; font-size: clamp(18px, 2.4vw, 24px); font-weight: 500; max-width: 46ch;
+}
+.hero .dek b { background: var(--ink); color: var(--lime); padding: 0 8px; font-weight: 700; }
+.byline {
+  margin-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  text-transform: uppercase; letter-spacing: .1em; opacity: .75;
+}
+.cta-row { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none;
+  font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .08em;
+  padding: 14px 26px; border: 2px solid var(--ink);
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease;
+}
+.btn:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 var(--ink); }
+.btn:active { transform: none; box-shadow: none; }
+.uni-ico { width: 17px; height: 17px; flex: none; fill: currentColor; }
+.btn-solid { background: var(--ink); color: var(--lime); }
+.btn-line { background: transparent; color: var(--ink); }
+.btn-line:hover { background: var(--ink); color: var(--lime); }
+.inv .btn-line { color: var(--lime); border-color: var(--lime); }
+.inv .btn-line:hover { background: var(--lime); color: var(--ink); box-shadow: 5px 5px 0 var(--lime); }
+.ca-line {
+  margin-top: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.ca-addr { word-break: break-all; }
+.ca-chip {
+  font: inherit; font-family: 'IBM Plex Mono', monospace;
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid currentColor; background: transparent; color: inherit;
+  padding: 4px 10px; text-align: left;
+  transition: background .12s ease, color .12s ease;
+}
+.ca-chip svg { width: 13px; height: 13px; flex: none; }
+.ca-chip .tag-copied {
+  display: none; font-size: 10.5px; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; flex: none;
+}
+.ca-chip.copied svg { display: none; }
+.ca-chip.copied .tag-copied { display: inline; }
+.ca-chip:hover { background: var(--ink); color: var(--lime); }
+footer .ca-chip:hover { background: var(--lime); color: var(--ink); }
+
+/* hero data strip */
+.statline {
+  margin-top: 30px; border: 2px solid var(--ink);
+  display: flex; flex-wrap: wrap;
+  font-family: 'IBM Plex Mono', monospace;
+  background: rgba(244,247,232,.4);
+}
+.statline > div { flex: 1 1 auto; padding: 12px 18px 10px; border-right: 1px solid var(--rule-lt); min-width: 150px; }
+.statline > div:last-child { border-right: none; }
+.statline b {
+  display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .16em;
+  text-transform: uppercase; opacity: .65; margin-bottom: 2px;
+}
+.statline .val { font-size: 15.5px; font-weight: 600; }
+
+.hero-figure { margin-top: 44px; border-top: 3px solid var(--ink); position: relative; }
+.hero-figure img { width: 100%; }
+.hero-figure figcaption {
+  font-size: 13px; padding: 10px 0 20px;
+  border-top: 1px solid var(--rule);
+}
+.hero-figure figcaption b { text-transform: uppercase; letter-spacing: .05em; }
+.stamp {
+  position: absolute; top: 22px; right: 18px; z-index: 2;
+  transform: rotate(-7deg);
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--lime); border: 3px double var(--lime);
+  padding: 8px 14px; background: rgba(11,13,8,.35);
+}
+
+/* ------ sections ------ */
+section { padding: 64px 0; border-bottom: 3px solid var(--ink); }
+
+/* story: article columns */
+.article { max-width: 100ch; }
+.article .cols { column-gap: 44px; column-rule: 1px solid var(--rule-lt); }
+@media (min-width: 861px) { .article .cols { column-count: 2; } }
+.article p { margin-bottom: 1.1em; }
+.article .lede::first-letter {
+  font-family: 'Anton', sans-serif; font-size: 3.4em; float: left;
+  line-height: .82; padding-right: 10px;
+}
+.dateline { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.pullquote {
+  font-family: 'Anton', sans-serif; text-transform: uppercase;
+  font-size: clamp(24px, 3.4vw, 36px); line-height: 1.05;
+  background: var(--ink); color: var(--lime);
+  padding: 24px 28px; margin: 12px 0 24px;
+  max-width: 26ch;
+  break-inside: avoid;
+}
+
+/* analyst notes: horizontal carousel */
+.notes {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+  border-top: 2px solid var(--lime); border-bottom: 1px solid var(--lime-rule);
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.notes::-webkit-scrollbar { display: none; }
+.note {
+  flex: 0 0 360px; min-width: 0; scroll-snap-align: start;
+  padding: 26px 24px 30px; transition: background .15s ease; position: relative;
+}
+.note + .note { border-left: 1px solid var(--lime-rule); }
+@media (max-width: 700px) { .note { flex-basis: 84%; } }
+.carousel-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
+.car-count { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .14em; }
+.car-btns { display: flex; gap: 10px; }
+.car-btn {
+  width: 46px; height: 46px; border: 2px solid var(--lime); background: transparent; color: var(--lime);
+  font-family: 'IBM Plex Mono', monospace; font-size: 19px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .12s ease, color .12s ease, opacity .12s ease;
+}
+.car-btn:hover:not(:disabled) { background: var(--lime); color: var(--ink); }
+.car-btn:disabled { opacity: .35; }
+.note:hover { background: rgba(200,255,0,.07); }
+.note .tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .14em; padding-right: 52px; }
+.note .no {
+  position: absolute; top: 27px; right: 24px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .1em; opacity: .55;
+}
+.note h3 { font-family: 'Anton', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 22px; margin: 10px 0 8px; }
+.note p { font-size: 15px; }
+.rating { margin-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; }
+.rating em { font-style: normal; background: var(--lime); color: var(--ink); padding: 2px 8px; }
+
+/* chart */
+.chartbox { border: 3px solid var(--ink); background: var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+.chartbox iframe { width: 100%; height: 520px; display: block; border: 0; }
+@media (max-width: 700px) { .chartbox iframe { height: 400px; } }
+.chartmeta {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; margin-top: 12px;
+}
+.chartmeta a { text-underline-offset: 3px; }
+
+/* how to buy */
+.steps { counter-reset: step; max-width: 70ch; }
+.step { display: grid; grid-template-columns: 72px 1fr; gap: 18px; padding: 24px 0; border-bottom: 1px solid var(--rule-lt); }
+.step .step-num { font-family: 'Anton', sans-serif; font-size: 44px; line-height: 1; }
+.step h3 { font-size: 17px; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 6px; }
+.step p { font-size: 15.5px; }
+
+/* guidance / roadmap */
+.guidance { border-top: 2px solid var(--lime); }
+.g-row {
+  display: grid; grid-template-columns: 70px 240px 1fr auto; gap: 20px; align-items: baseline;
+  padding: 22px 0; border-bottom: 1px solid var(--lime-rule);
+}
+@media (max-width: 860px) {
+  .g-row { grid-template-columns: 60px 1fr auto; }
+  .g-row p { grid-column: 1 / -1; }
+  .g-row .status { grid-column: 3; grid-row: 1; align-self: center; }
+}
+.g-row .q { font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 14px; }
+.g-row h3 { font-family: 'Anton', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 24px; }
+.g-row p { font-size: 15px; }
+.status {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase;
+  padding: 4px 10px; border: 1px solid var(--lime); white-space: nowrap; justify-self: end;
+}
+.st-done { background: var(--lime); color: var(--ink); }
+.st-live .livesq { background: var(--red); }
+.st-next { opacity: .75; }
+.st-inev { border-style: dashed; opacity: .75; }
+
+/* community */
+.join h2 { font-size: clamp(44px, 8vw, 96px); margin-bottom: 12px; }
+
+/* footer */
+footer { background: var(--ink); color: var(--lime); padding: 44px 0 0; font-size: 12px; overflow: hidden; }
+footer .top {
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; margin-bottom: 26px;
+}
+footer .top a { text-underline-offset: 3px; }
+footer .bottom {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap;
+  border-top: 1px solid var(--lime-rule); padding-top: 24px;
+}
+.colophon { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .08em; opacity: .75; line-height: 1.8; text-transform: uppercase; }
+.barcode {
+  width: 208px; height: 42px;
+  background:
+    repeating-linear-gradient(90deg,
+      var(--lime) 0 2px, transparent 2px 5px,
+      var(--lime) 5px 6px, transparent 6px 11px,
+      var(--lime) 11px 14px, transparent 14px 16px,
+      var(--lime) 16px 17px, transparent 17px 22px,
+      var(--lime) 22px 24px, transparent 24px 27px);
+}
+.barcode-num { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: .34em; margin-top: 5px; opacity: .85; }
+.wordmark {
+  font-family: 'Anton', sans-serif; text-transform: uppercase;
+  font-size: clamp(48px, 16.4vw, 220px); line-height: .8;
+  white-space: nowrap; margin: 30px 0 -0.12em;
+}
+
+/* wood emoji deposit layer */
+#woodlayer { position: absolute; left: 0; top: 0; width: 100%; height: 0; overflow: visible; pointer-events: none; z-index: 9999; }
+#woodlayer span { position: absolute; left: 0; top: 0; will-change: transform; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tickerbar .track { animation: none; }
+  .blink { animation: none; }
+  .rv { opacity: 1; transform: none; transition: none; }
+  .btn { transition: none; }
+  .hw i { animation: none; transform: none; }
+}
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.inv :focus-visible { outline-color: var(--lime); }
+</style>
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="uni" viewBox="0 0 641 640" fill="currentColor"><path d="M224.534 123.226C218.692 122.32 218.445 122.213 221.195 121.791C226.464 120.98 238.905 122.085 247.479 124.123C267.494 128.881 285.707 141.069 305.148 162.714L310.313 168.465L317.701 167.277C348.828 162.275 380.493 166.25 406.978 178.485C414.264 181.851 425.752 188.552 427.187 190.274C427.645 190.822 428.485 194.355 429.053 198.124C431.02 211.164 430.036 221.16 426.047 228.625C423.877 232.688 423.756 233.975 425.215 237.452C426.38 240.227 429.627 242.28 432.843 242.276C439.425 242.267 446.509 231.627 449.791 216.823L451.095 210.943L453.678 213.868C467.846 229.92 478.974 251.811 480.885 267.393L481.383 271.455L479.002 267.762C474.903 261.407 470.785 257.08 465.512 253.591C456.006 247.301 445.955 245.161 419.337 243.758C395.296 242.491 381.69 240.438 368.198 236.038C345.244 228.554 333.672 218.587 306.405 182.812C294.294 166.923 286.808 158.131 279.362 151.051C262.442 134.964 245.816 126.527 224.534 123.226Z"/><path d="M432.61 158.704C433.215 148.057 434.659 141.033 437.562 134.62C438.711 132.081 439.788 130.003 439.954 130.003C440.12 130.003 439.621 131.877 438.844 134.167C436.733 140.392 436.387 148.905 437.84 158.811C439.686 171.379 440.735 173.192 454.019 186.769C460.25 193.137 467.497 201.168 470.124 204.616L474.901 210.886L470.124 206.405C464.282 200.926 450.847 190.24 447.879 188.712C445.89 187.688 445.594 187.705 444.366 188.927C443.235 190.053 442.997 191.744 442.84 199.741C442.596 212.204 440.897 220.204 436.797 228.203C434.58 232.529 434.23 231.606 436.237 226.723C437.735 223.077 437.887 221.474 437.876 209.408C437.853 185.167 434.975 179.339 418.097 169.355C413.821 166.826 406.776 163.178 402.442 161.249C398.107 159.32 394.664 157.639 394.789 157.514C395.267 157.038 411.727 161.842 418.352 164.39C428.206 168.181 429.833 168.672 431.03 168.215C431.832 167.909 432.22 165.572 432.61 158.704Z"/><path d="M235.883 200.175C224.022 183.846 216.684 158.809 218.272 140.093L218.764 134.301L221.463 134.794C226.534 135.719 235.275 138.973 239.369 141.459C250.602 148.281 255.465 157.263 260.413 180.328C261.862 187.083 263.763 194.728 264.638 197.317C266.047 201.483 271.369 211.214 275.696 217.534C278.813 222.085 276.743 224.242 269.853 223.62C259.331 222.67 245.078 212.834 235.883 200.175Z"/><path d="M418.223 321.707C362.793 299.389 343.271 280.017 343.271 247.331C343.271 242.521 343.437 238.585 343.638 238.585C343.84 238.585 345.985 240.173 348.404 242.113C359.644 251.128 372.231 254.979 407.076 260.062C427.58 263.054 439.119 265.47 449.763 269C483.595 280.22 504.527 302.99 509.518 334.004C510.969 343.016 510.118 359.915 507.766 368.822C505.91 375.857 500.245 388.537 498.742 389.023C498.325 389.158 497.917 387.562 497.81 385.389C497.24 373.744 491.355 362.406 481.472 353.913C470.235 344.257 455.137 336.569 418.223 321.707Z"/><path d="M379.31 330.978C378.615 326.846 377.411 321.568 376.633 319.25L375.219 315.036L377.846 317.985C381.481 322.065 384.354 327.287 386.789 334.241C388.647 339.549 388.856 341.127 388.842 349.753C388.828 358.221 388.596 359.996 386.88 364.773C384.174 372.307 380.816 377.649 375.181 383.383C365.056 393.688 352.038 399.393 333.253 401.76C329.987 402.171 320.47 402.864 312.103 403.299C291.016 404.395 277.138 406.661 264.668 411.04C262.875 411.67 261.274 412.052 261.112 411.89C260.607 411.388 269.098 406.326 276.111 402.948C285.999 398.185 295.842 395.586 317.897 391.913C328.792 390.098 340.043 387.897 342.9 387.021C369.88 378.749 383.748 357.402 379.31 330.978Z"/><path d="M404.719 376.105C397.355 360.273 395.664 344.988 399.698 330.732C400.13 329.209 400.824 327.962 401.242 327.962C401.659 327.962 403.397 328.902 405.103 330.05C408.497 332.335 415.303 336.182 433.437 346.069C456.065 358.406 468.966 367.959 477.74 378.873C485.423 388.432 490.178 399.318 492.467 412.593C493.762 420.113 493.003 438.206 491.074 445.778C484.99 469.653 470.85 488.406 450.682 499.349C447.727 500.952 445.075 502.269 444.788 502.275C444.501 502.28 445.577 499.543 447.18 496.191C453.965 482.009 454.737 468.214 449.608 452.859C446.467 443.457 440.064 431.985 427.135 412.596C412.103 390.054 408.417 384.054 404.719 376.105Z"/><path d="M196.519 461.525C217.089 444.157 242.682 431.819 265.996 428.032C276.043 426.399 292.78 427.047 302.084 429.428C316.998 433.245 330.338 441.793 337.276 451.978C344.057 461.932 346.966 470.606 349.995 489.906C351.189 497.519 352.489 505.164 352.882 506.895C355.156 516.897 359.583 524.892 365.067 528.907C373.779 535.283 388.78 535.68 403.536 529.924C406.041 528.947 408.215 528.271 408.368 528.424C408.903 528.955 401.473 533.93 396.23 536.548C389.177 540.071 383.568 541.434 376.115 541.434C362.6 541.434 351.379 534.558 342.016 520.539C340.174 517.78 336.032 509.516 332.813 502.176C322.928 479.628 318.046 472.759 306.568 465.242C296.579 458.701 283.697 457.53 274.006 462.282C261.276 468.523 257.724 484.791 266.842 495.101C270.465 499.198 277.223 502.732 282.749 503.419C293.086 504.705 301.97 496.841 301.97 486.404C301.97 479.627 299.365 475.76 292.808 472.801C283.852 468.76 274.226 473.483 274.272 481.897C274.292 485.484 275.854 487.737 279.45 489.364C281.757 490.408 281.811 490.491 279.929 490.1C271.712 488.396 269.787 478.49 276.394 471.913C284.326 464.018 300.729 467.502 306.362 478.279C308.728 482.805 309.003 491.82 306.94 497.264C302.322 509.448 288.859 515.855 275.201 512.368C265.903 509.994 262.117 507.424 250.906 495.876C231.425 475.809 223.862 471.92 195.777 467.536L190.395 466.696L196.519 461.525Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M49.6202 12.0031C114.678 90.9638 214.977 213.901 219.957 220.784C224.068 226.467 222.521 231.576 215.478 235.58C211.561 237.807 203.508 240.063 199.476 240.063C194.916 240.063 189.779 237.867 186.038 234.318C183.393 231.81 172.721 215.874 148.084 177.646C129.233 148.396 113.457 124.131 113.027 123.725C112.032 122.785 112.049 122.817 146.162 183.854C167.582 222.181 174.813 235.731 174.813 237.543C174.813 241.229 173.808 243.166 169.261 248.238C161.681 256.694 158.293 266.195 155.847 285.859C153.104 307.902 145.394 323.473 124.026 350.122C111.518 365.722 109.471 368.581 106.315 374.869C102.339 382.786 101.246 387.221 100.803 397.219C100.335 407.79 101.247 414.619 104.477 424.726C107.304 433.575 110.255 439.417 117.8 451.104C124.311 461.188 128.061 468.683 128.061 471.614C128.061 473.947 128.506 473.95 138.596 471.672C162.741 466.219 182.348 456.629 193.375 444.877C200.199 437.603 201.801 433.586 201.853 423.618C201.887 417.098 201.658 415.733 199.896 411.982C197.027 405.877 191.804 400.801 180.292 392.932C165.209 382.621 158.767 374.32 156.987 362.904C155.527 353.537 157.221 346.928 165.565 329.44C174.202 311.338 176.342 303.624 177.79 285.378C178.725 273.589 180.02 268.94 183.407 265.209C186.939 261.317 190.119 260 198.861 258.805C213.113 256.858 222.188 253.171 229.648 246.297C236.119 240.334 238.827 234.588 239.243 225.938L239.558 219.382L235.942 215.166C222.846 199.896 40.85 0 40.044 0C39.8719 0 44.1813 5.40178 49.6202 12.0031ZM135.412 409.18C138.373 403.937 136.8 397.195 131.847 393.902C127.167 390.79 119.897 392.256 119.897 396.311C119.897 397.548 120.582 398.449 122.124 399.243C124.72 400.579 124.909 402.081 122.866 405.152C120.797 408.262 120.964 410.996 123.337 412.854C127.162 415.849 132.576 414.202 135.412 409.18Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M248.552 262.244C241.862 264.299 235.358 271.39 233.344 278.826C232.116 283.362 232.813 291.319 234.653 293.776C237.625 297.745 240.499 298.791 248.282 298.736C263.518 298.63 276.764 292.095 278.304 283.925C279.567 277.229 273.749 267.948 265.736 263.874C261.601 261.772 252.807 260.938 248.552 262.244ZM266.364 276.172C268.714 272.834 267.686 269.225 263.69 266.785C256.08 262.138 244.571 265.983 244.571 273.173C244.571 276.752 250.572 280.656 256.074 280.656C259.735 280.656 264.746 278.473 266.364 276.172Z"/></symbol></svg>
+
+<!-- MARKET TICKER -->
+<div class="tickerbar" aria-hidden="true">
+  <div class="track">
+    <span class="up">ROBINHWOOD +145.20%</span><span class="down">GRASS -98.60%</span><span class="up">MORNINGWOOD +69.42%</span><span class="down">PAPERHANDS -100.00%</span><span class="up">LOG +14.88%</span><span>SMALL WOODS ARE OUT · BIG WOODS ARE IN</span><span>BIG WOOD TECHNOLOGY, INC. — LIVE ON ROBINHOOD CHAIN</span><span class="up">HARDNESS 100.00</span>
+    <span class="up">ROBINHWOOD +145.20%</span><span class="down">GRASS -98.60%</span><span class="up">MORNINGWOOD +69.42%</span><span class="down">PAPERHANDS -100.00%</span><span class="up">LOG +14.88%</span><span>SMALL WOODS ARE OUT · BIG WOODS ARE IN</span><span>BIG WOOD TECHNOLOGY, INC. — LIVE ON ROBINHOOD CHAIN</span><span class="up">HARDNESS 100.00</span>
+  </div>
+</div>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="#top">Robinhwood<small>Big Wood Technology, Inc. · $ROBINHWOOD · Vol. I, No. 69</small></a>
+    <nav>
+      <a href="#story">The Story</a>
+      <a href="#notes">Analyst Notes</a>
+      <a href="#chart">Live Chart</a>
+      <a href="#buy">How to Buy</a>
+      <a href="#guidance">Guidance</a>
+    </nav>
+  </div>
+</header>
+
+<div class="breaking"><span class="livesq blink" style="background:#fff" aria-hidden="true"></span>Breaking · The board has reviewed the numbers and confirms: the wood keeps growing</div>
+
+<!-- HERO -->
+<main id="top">
+<section class="hero">
+  <span class="mark" style="top:18px;left:18px" aria-hidden="true"></span>
+  <span class="mark" style="top:18px;right:18px" aria-hidden="true"></span>
+  <div class="wrap">
+    <h1 aria-label="The wood speaks for itself."><span class="hw"><i>The</i></span> <span class="hw"><i class="hollow">wood</i></span> <span class="hw"><i>speaks</i></span> <span class="hw"><i>for</i></span> <span class="hw"><i>itself.</i></span></h1>
+    <p class="dek">The others touch grass. <b>We touch wood.</b> $ROBINHWOOD is the flagship asset of Big Wood Technology, live on Robinhood Chain. Built by big wood holders, for big wood holders. You know who you are.</p>
+    <p class="byline">New York — Good morning, Woods · Markets never close · <span id="clock">00:00:00 ET</span></p>
+    <div class="cta-row">
+      <a class="btn btn-solid" href="https://app.uniswap.org/swap?chain=robinhood&inputCurrency=NATIVE&outputCurrency=0xf149718dbc997ee43691798d3f22d7968244cccc" target="_blank" rel="noopener"><svg class="uni-ico" aria-hidden="true"><use href="#uni" xlink:href="#uni"/></svg>Buy $ROBINHWOOD</a>
+      <a class="btn btn-line" href="https://dexscreener.com/robinhood/0xf3868f6a98865ad74692f6562160afeb62065d93" target="_blank" rel="noopener">Live chart</a>
+    </div>
+    <p class="ca-line">
+      <span>CA</span>
+      <button class="ca-chip" onclick="copyCA(this)" title="Copy contract address">
+        <span class="ca-addr">0xf149718dbc997ee43691798d3f22d7968244cccc</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="11" height="11"/><rect x="9" y="9" width="11" height="11"/></svg>
+        <span class="tag-copied">Copied</span>
+      </button>
+    </p>
+    <div class="statline" aria-label="Key figures">
+      <div><b>Ticker</b><span class="val">$ROBINHWOOD</span></div>
+      <div><b>Chain</b><span class="val">Robinhood</span></div>
+      <div><b>Hardness</b><span class="val"><span id="stat-hard">0.00</span> / 100</span></div>
+      <div><b>Grass exposure</b><span class="val" id="stat-grass">100.00%</span></div>
+    </div>
+    <figure class="hero-figure">
+      <span class="stamp" aria-hidden="true">Rated: Firm Buy</span>
+      <img src="assets/meme-ceo.jpg" alt="The CEO of Big Wood Technology, a log in a navy suit, presenting quarterly results on financial television. On-screen chart: ROBINHWOOD +145.20%.">
+      <figcaption class="wrap" style="padding-left:0;padding-right:0"><b>Pictured:</b> our Chief Executive Officer delivering the quarterly earnings call. He took no questions. He never does.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- STORY -->
+<section id="story">
+  <div class="wrap">
+    <div class="sechead">
+      <p class="kicker">The Story</p>
+      <span class="line" aria-hidden="true"></span>
+      <span class="idx">SEC. 01</span>
+    </div>
+    <h2>We didn't come here to touch grass.</h2>
+    <div class="article">
+      <div class="cols">
+        <p class="lede"><span class="dateline">New York —</span> While analysts were drawing trendlines, a group of individuals with no qualifications and tremendous conviction identified the only asset class that has never let anyone down: wood. Dense. Renewable. Structurally incapable of going soft.</p>
+        <p>Big Wood Technology deployed $ROBINHWOOD where retail lives, on Robinhood Chain. There is no utility. There is no whitepaper. There is a log, and there is a community that wakes up every morning, checks the chart, and exchanges the only greeting that matters: Good Morning, Woods.</p>
+        <div class="pullquote">"Grass gets mowed. Wood gets harder."</div>
+        <p>Asked about long-term strategy, leadership declined to elaborate, stating only that the fundamentals were "extremely firm" and that shareholders should expect "morning wood, every single day." The stock rose on the news.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ANALYST NOTES -->
+<section id="notes" class="inv">
+  <div class="wrap">
+    <div class="sechead">
+      <p class="kicker">Analyst Notes</p>
+      <span class="line" aria-hidden="true"></span>
+      <span class="idx">SEC. 02</span>
+    </div>
+    <h2>Why Big Wood</h2>
+    <div class="notes">
+      <div class="note">
+        <p class="tag">Research · Materials</p>
+        <span class="no" aria-hidden="true">N° 01</span>
+        <h3>Hard gains only</h3>
+        <p>Our chart performs a single exercise and performs it with maximum girth. Soft candles were reviewed and rejected at the committee level.</p>
+        <p class="rating">Rating: <em>Firm buy</em></p>
+      </div>
+      <div class="note">
+        <p class="tag">Research · Macro</p>
+        <span class="no" aria-hidden="true">N° 02</span>
+        <h3>Morning wood, daily</h3>
+        <p>The community wakes up harder than it went to sleep. In our coverage universe, no other asset exhibits this property at open.</p>
+        <p class="rating">Rating: <em>Firm buy</em></p>
+      </div>
+      <div class="note">
+        <p class="tag">Research · Strategy</p>
+        <span class="no" aria-hidden="true">N° 03</span>
+        <h3>We don't chop, we stack</h3>
+        <p>Lumberjacks cut trees. Holders stack them. Management views every drawdown as wood trading at a discount to intrinsic hardness.</p>
+        <p class="rating">Rating: <em>Firm buy</em></p>
+      </div>
+      <div class="note">
+        <p class="tag">Research · Venue</p>
+        <span class="no" aria-hidden="true">N° 04</span>
+        <h3>Native to the Hood</h3>
+        <p>Deployed on Robinhood Chain, the home turf of retail. Distribution advantage is significant; grass exposure is zero.</p>
+        <p class="rating">Rating: <em>Firm buy</em></p>
+      </div>
+      <div class="note">
+        <p class="tag">Research · Shareholder Survey</p>
+        <span class="no" aria-hidden="true">N° 05</span>
+        <h3>Size matters</h3>
+        <p>We surveyed the shareholder base. 100% report having big wood. The survey was anonymous, voluntary and entirely unverified. We believe every single one of them.</p>
+        <p class="rating">Rating: <em>Massive buy</em></p>
+      </div>
+      <div class="note">
+        <p class="tag">Research · Risk</p>
+        <span class="no" aria-hidden="true">N° 06</span>
+        <h3>Shrinkage risk: none</h3>
+        <p>Certain assets shrink under adverse conditions. Wood does not. Our risk committee looked into it, twice, and both times found the position larger than expected.</p>
+        <p class="rating">Rating: <em>Firm buy</em></p>
+      </div>
+    </div>
+    <div class="carousel-bar">
+      <span class="car-count" id="notes-count" aria-live="polite">N° 01 / 06</span>
+      <div class="car-btns">
+        <button class="car-btn" id="notes-prev" aria-label="Previous note" type="button">←</button>
+        <button class="car-btn" id="notes-next" aria-label="Next note" type="button">→</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHART -->
+<section id="chart">
+  <div class="wrap">
+    <div class="sechead">
+      <p class="kicker">Markets</p>
+      <span class="line" aria-hidden="true"></span>
+      <span class="idx">SEC. 03</span>
+    </div>
+    <h2><span class="livesq blink" aria-hidden="true"></span>$ROBINHWOOD, live</h2>
+    <div class="chartbox">
+      <iframe
+        src="https://dexscreener.com/robinhood/0xf3868f6a98865ad74692f6562160afeb62065d93?embed=1&theme=dark&trades=0&info=0"
+        title="$ROBINHWOOD live chart on DexScreener" loading="lazy"></iframe>
+    </div>
+    <div class="chartmeta">
+      <span>Source: DexScreener · Robinhood Chain</span>
+      <a href="https://dexscreener.com/robinhood/0xf3868f6a98865ad74692f6562160afeb62065d93" target="_blank" rel="noopener">Open full chart</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW TO BUY -->
+<section id="buy">
+  <div class="wrap">
+    <div class="sechead">
+      <p class="kicker">Instructions</p>
+      <span class="line" aria-hidden="true"></span>
+      <span class="idx">SEC. 04</span>
+    </div>
+    <h2>How to acquire $ROBINHWOOD</h2>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num" aria-hidden="true">01</span>
+        <div>
+          <h3>Set up a wallet</h3>
+          <p>MetaMask, Rabby, anything that signs. Add the Robinhood Chain network and fund it with ETH for gas.</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num" aria-hidden="true">02</span>
+        <div>
+          <h3>Open Uniswap</h3>
+          <p>Use the button below. The $ROBINHWOOD contract is pre-selected so it cannot be fumbled.</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num" aria-hidden="true">03</span>
+        <div>
+          <h3>Swap and hold</h3>
+          <p>Confirm the transaction. You now own wood. Company policy prohibits going soft.</p>
+        </div>
+      </div>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-solid" href="https://app.uniswap.org/swap?chain=robinhood&inputCurrency=NATIVE&outputCurrency=0xf149718dbc997ee43691798d3f22d7968244cccc" target="_blank" rel="noopener"><svg class="uni-ico" aria-hidden="true"><use href="#uni" xlink:href="#uni"/></svg>Swap on Uniswap</a>
+      <a class="btn btn-line" href="https://dexscreener.com/robinhood/0xf3868f6a98865ad74692f6562160afeb62065d93" target="_blank" rel="noopener">DexScreener</a>
+    </div>
+  </div>
+</section>
+
+<!-- GUIDANCE -->
+<section id="guidance" class="inv">
+  <div class="wrap">
+    <div class="sechead">
+      <p class="kicker">Forward Guidance · FY26</p>
+      <span class="line" aria-hidden="true"></span>
+      <span class="idx">SEC. 05</span>
+    </div>
+    <h2>The Woodmap</h2>
+    <div class="guidance">
+      <div class="g-row">
+        <span class="q">Q1</span>
+        <h3>Touch wood</h3>
+        <p>Launch. First logs land in strong hands. Grass exposure reduced to zero across the portfolio.</p>
+        <span class="status st-done">Complete</span>
+      </div>
+      <div class="g-row">
+        <span class="q">Q2</span>
+        <h3>Morning wood</h3>
+        <p>Daily GM Woods rituals. Meme output increases quarter over quarter. The timeline wakes up firm.</p>
+        <span class="status st-live"><span class="livesq blink" aria-hidden="true"></span>In progress</span>
+      </div>
+      <div class="g-row">
+        <span class="q">Q3</span>
+        <h3>Big wood summer</h3>
+        <p>Listings, trending pages, wood in every portfolio. Scheduled deforestation of paper hands.</p>
+        <span class="status st-next">Scheduled</span>
+      </div>
+      <div class="g-row">
+        <span class="q">Q4</span>
+        <h3>Petrified</h3>
+        <p>Wood so old it turns to stone. Diamond hands were the beta. Shareholders are the final form.</p>
+        <span class="status st-inev">Inevitable</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section id="community" class="join">
+  <div class="wrap">
+    <div class="sechead">
+      <p class="kicker">Shareholder Relations</p>
+      <span class="line" aria-hidden="true"></span>
+      <span class="idx">SEC. 06</span>
+    </div>
+    <h2>Good morning, Woods.</h2>
+    <p style="max-width:56ch; margin-bottom:26px;">Thousands of shareholders say it every day. Zero regret it. Membership has exactly one requirement: big wood. Self-certified, no measurement required, no questions asked.</p>
+    <div class="cta-row">
+      <a class="btn btn-solid" href="https://x.com/" target="_blank" rel="noopener">Twitter / X</a>
+      <a class="btn btn-line" href="https://t.me/" target="_blank" rel="noopener">Telegram</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <span>$ROBINHWOOD · Big Wood Technology, Inc.</span>
+      <button class="ca-chip" onclick="copyCA(this)" title="Copy contract address">
+        <span class="ca-addr">CA 0xf149718dbc997ee43691798d3f22d7968244cccc</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="11" height="11"/><rect x="9" y="9" width="11" height="11"/></svg>
+        <span class="tag-copied">Copied</span>
+      </button>
+      <span>
+        <a href="https://app.uniswap.org/swap?chain=robinhood&inputCurrency=NATIVE&outputCurrency=0xf149718dbc997ee43691798d3f22d7968244cccc" target="_blank" rel="noopener">Uniswap</a> ·
+        <a href="https://dexscreener.com/robinhood/0xf3868f6a98865ad74692f6562160afeb62065d93" target="_blank" rel="noopener">DexScreener</a>
+      </span>
+    </div>
+    <div class="bottom">
+      <p class="colophon">© FY26 Big Wood Technology, Inc. · Wood Division<br>Printed on chain · No trees were spared</p>
+      <div>
+        <div class="barcode" aria-hidden="true"></div>
+        <div class="barcode-num" aria-hidden="true">0 145200 694200</div>
+      </div>
+    </div>
+    <div class="wordmark" aria-hidden="true">Robinhwood</div>
+  </div>
+</footer>
+
+<script>
+function copyCA(btn) {
+  var ca = '0xf149718dbc997ee43691798d3f22d7968244cccc';
+  function ok() {
+    btn.classList.add('copied');
+    setTimeout(function () { btn.classList.remove('copied'); }, 1500);
+  }
+  function legacy() {
+    var ta = document.createElement('textarea');
+    ta.value = ca;
+    ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); ok(); } catch (err) {}
+    ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ca).then(ok, legacy);
+  } else {
+    legacy();
+  }
+}
+
+// NYSE wall clock
+(function () {
+  var el = document.getElementById('clock');
+  if (!el) return;
+  function tick() {
+    el.textContent = new Date().toLocaleTimeString('en-US', {
+      hour12: false, timeZone: 'America/New_York'
+    }) + ' ET';
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+
+// hero stat counters (start when the strip becomes visible)
+(function () {
+  var h = document.getElementById('stat-hard');
+  var g = document.getElementById('stat-grass');
+  if (!h || !g) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    h.textContent = '100.00'; g.textContent = '0.00%'; return;
+  }
+  var started = false;
+  function run() {
+    if (started) return;
+    started = true;
+    var t0 = null, D = 1500;
+    function frame(ts) {
+      if (!t0) t0 = ts;
+      var k = Math.min((ts - t0) / D, 1);
+      var e = 1 - Math.pow(1 - k, 3);
+      h.textContent = (100 * e).toFixed(2);
+      g.textContent = (100 * (1 - e)).toFixed(2) + '%';
+      if (k < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  var strip = document.querySelector('.statline');
+  var io = new IntersectionObserver(function (entries) {
+    if (entries.some(function (e) { return e.isIntersecting; })) { run(); io.disconnect(); }
+  }, { threshold: .4 });
+  io.observe(strip);
+})();
+
+// analyst notes carousel
+(function () {
+  var track = document.querySelector('.notes');
+  var prev = document.getElementById('notes-prev');
+  var next = document.getElementById('notes-next');
+  var count = document.getElementById('notes-count');
+  if (!track || !prev) return;
+  var total = track.children.length;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function slideW() {
+    var r = track.children[0].getBoundingClientRect();
+    return r.width || 1;
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function update() {
+    var i = Math.min(Math.round(track.scrollLeft / slideW()) + 1, total);
+    count.textContent = 'N° ' + pad(i) + ' / ' + pad(total);
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+  }
+  function go(dir) {
+    track.scrollBy({ left: dir * slideW(), behavior: reduce ? 'auto' : 'smooth' });
+  }
+  prev.addEventListener('click', function () { go(-1); });
+  next.addEventListener('click', function () { go(1); });
+  track.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+
+// scroll reveal
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  var els = document.querySelectorAll(
+    '.sechead, h2, .hero .dek, .hero .byline, .cta-row, .ca-line, .statline, .hero-figure, ' +
+    '.article .cols > *, .note, .chartbox, .chartmeta, .step, .g-row, .join p'
+  );
+  els.forEach(function (el) {
+    el.classList.add('rv');
+    var sibs = Array.prototype.filter.call(el.parentElement.children, function (c) {
+      return c.classList.contains('rv');
+    });
+    var k = sibs.indexOf(el);
+    if (k > 0) el.style.transitionDelay = Math.min(k * 70, 350) + 'ms';
+  });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: .1, rootMargin: '0px 0px -30px 0px' });
+  els.forEach(function (el) { io.observe(el); });
+})();
+
+// wood explosion on click: logs burst out, fall, and stay where they land
+(function () {
+  var layer = document.createElement('div');
+  layer.id = 'woodlayer';
+  layer.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(layer);
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var parts = [];
+  var MAX = 140;
+  var running = false;
+
+  function draw(p) {
+    p.el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) rotate(' + p.rot + 'deg)';
+  }
+  function trim() {
+    while (parts.length > MAX) {
+      var old = parts.shift();
+      old.el.remove();
+    }
+  }
+  // once landed, let the log rest a moment then fade it out so it never hides the text
+  function settle(p) {
+    p.done = true;
+    setTimeout(function () {
+      p.el.style.transition = 'opacity .5s ease';
+      p.el.style.opacity = '0';
+      setTimeout(function () {
+        p.el.remove();
+        var ix = parts.indexOf(p);
+        if (ix > -1) parts.splice(ix, 1);
+      }, 550);
+    }, 2500);
+  }
+  function step() {
+    var live = false;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (p.done) continue;
+      p.vy += 0.5;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      if (p.y >= p.floor && p.vy > 0) {
+        if (p.vy > 2.4) { p.vy = -p.vy * 0.35; p.vx *= 0.6; p.vr *= 0.6; }
+        else { p.y = p.floor; settle(p); }
+      }
+      draw(p);
+      if (!p.done) live = true;
+    }
+    if (live) requestAnimationFrame(step); else running = false;
+  }
+
+  window.addEventListener('pointerdown', function (e) {
+    var n = 8 + Math.floor(Math.random() * 5);
+    for (var i = 0; i < n; i++) {
+      var el = document.createElement('span');
+      el.textContent = '🪵';
+      el.style.fontSize = (14 + Math.random() * 18) + 'px';
+      layer.appendChild(el);
+      var ang = Math.random() * Math.PI * 2;
+      var sp = 3 + Math.random() * 7;
+      var p = {
+        el: el, x: e.pageX, y: e.pageY,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 6.5,
+        rot: 0, vr: Math.random() * 16 - 8,
+        floor: e.pageY + 20 + Math.random() * 130,
+        done: false
+      };
+      if (reduce) {
+        p.x += p.vx * 9;
+        p.y = p.floor;
+        settle(p);
+      }
+      parts.push(p);
+      draw(p);
+    }
+    trim();
+    if (!reduce && !running) { running = true; requestAnimationFrame(step); }
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
